@@ -39,6 +39,10 @@ vim.api.nvim_create_autocmd("LspProgress", {
 	callback = function(_) vim.notify(vim.lsp.status(), "info", { id = "lsp", title = "LSP", }) end
 })
 
+vim.api.nvim_create_autocmd("BufEnter", {
+	callback = function() if vim.bo.buftype == "prompt" then vim.opt_local.autocomplete = false end end
+})
+
 -- pickers
 vim.keymap.set('n', '<c-p>', function() Snacks.picker.files({ hidden = true }) end)
 vim.keymap.set('n', '\\', function() Snacks.picker.grep({ hidden = true }) end)
