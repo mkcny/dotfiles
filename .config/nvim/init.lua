@@ -47,16 +47,6 @@ vim.keymap.set("n", "<leader>d", vim.diagnostic.setqflist)
 vim.keymap.set('n', '<leader>r', vim.lsp.buf.references)
 vim.keymap.set('n', '<leader>s', vim.lsp.buf.workspace_symbol)
 
--- search in files
-vim.opt.grepprg = "rg --vimgrep --smart-case --hidden"
-vim.keymap.set("n", "\\", function()
-	vim.ui.input({ prompt = "Grep: " }, function(pattern)
-		if not pattern then return end
-		vim.cmd("silent grep! " .. vim.fn.fnameescape(pattern))
-		vim.cmd("copen")
-	end)
-end, { silent = true })
-
 -- easier quitting
 vim.keymap.set('n', '<c-q>', '<cmd>q<cr>')
 
@@ -84,8 +74,8 @@ vim.keymap.set('n', '<leader>g', gitsigns.blame)
 vim.keymap.set('n', ']c', function() gitsigns.nav_hunk('next') end)
 vim.keymap.set('n', '[c', function() gitsigns.nav_hunk('prev') end)
 
--- fzf for fuzzy file finding and grepping
-function execute_fzf(cmd, callback)
+-- fzf helper for fuzzy file finding and grepping
+local execute_fzf = function(cmd, callback)
 	local buf_id = vim.api.nvim_create_buf(false, true)
 	vim.api.nvim_open_win(buf_id, true, {
 		relative = 'editor',
@@ -115,34 +105,33 @@ end
 
 -- find files
 vim.keymap.set("n", "<c-p>", function()
-	local cmd = "fzf --multi --preview 'cat {}' --preview-window '<80(hidden)' --expect=ctrl-v"
-	local callback = function(action, lines)
-		if action == "ctrl-v" then
-			for _, line in ipairs(lines) do
-				vim.cmd('vsplit ' .. vim.fn.fnameescape(line))
+	execute_fzf(
+		"fzf --multi --preview 'cat {}' --preview-window '<80(hidden)' --expect=ctrl-v",
+		function(action, lines)
+			if action == "ctrl-v" then
+				for _, line in ipairs(lines) do
+					vim.cmd('vsplit ' .. vim.fn.fnameescape(line))
+				end
+			elseif #lines == 1 then
+				vim.cmd('edit ' .. vim.fn.fnameescape(lines[1]))
+			else
+				vim.fn.setqflist({}, 'r', { title = 'Search', lines = lines, efm = "%f" })
+				vim.cmd("copen || cc 1")
 			end
-		elseif #lines == 1 then
-			local filepath = table.remove(lines, 1)
-			vim.cmd('edit ' .. vim.fn.fnameescape(filepath))
-		else
-			vim.fn.setqflist({}, 'r', { title = 'Search', lines = lines, efm = "%f" })
-			vim.cmd("copen || cc 1")
-		end
-	end
-	execute_fzf(cmd, callback)
+		end)
 end)
 
-
-vim.keymap.set("n", "<leader>x", function()
+-- find in files
+vim.keymap.set("n", "\\", function()
 	local cmd = "echo '' | fzf --multi --expect=ctrl-v  " ..
 	    "--bind 'change:reload:rg --vimgrep --smart-case -- {q} || true' "
 
-	function parse_line(line)
-		local filepath, lnum, col, _ = string.match(line, "^([^:]+):(%d+):(%d+):(.*)$")
-		return filepath, tonumber(lnum), tonumber(col)
-	end
-
 	local callback = function(action, lines)
+		local parse_line = function(line)
+			local filepath, lnum, col, _ = string.match(line, "^([^:]+):(%d+):(%d+):(.*)$")
+			return filepath, tonumber(lnum), tonumber(col)
+		end
+
 		if action == "ctrl-v" then
 			for _, line in ipairs(lines) do
 				local filepath, lnum, col = parse_line(line)
