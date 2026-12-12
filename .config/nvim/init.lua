@@ -9,21 +9,32 @@ vim.opt.smartcase = true
 vim.opt.signcolumn = 'yes'
 vim.opt.swapfile = false
 vim.opt.complete:append("o")
-vim.opt.completeopt = { "fuzzy", "menuone", "noselect", "popup" }
+vim.opt.completeopt = { "fuzzy", "menuone", "noselect", "popup", "preselect" }
 vim.opt.autocomplete = true
 vim.opt.pumborder = "rounded"
 vim.opt.switchbuf = { "useopen", "uselast" }
+vim.opt.list = true
+vim.opt.listchars = { tab = "→ ", trail = "·", nbsp = "␣" }
 
 vim.pack.add({
 	"https://github.com/catppuccin/nvim",
-	"https://github.com/nvim-lualine/lualine.nvim",
 	"https://github.com/lewis6991/gitsigns.nvim",
 	"https://github.com/neovim/nvim-lspconfig",
 })
 
 vim.cmd("colorscheme catppuccin")
 
-require('lualine').setup({ sections = { lualine_b = { 'branch' }, lualine_x = { 'lsp_status' }, lualine_y = { 'diagnostics' } } })
+-- status line
+function _G.lsp_busy()
+	return vim.iter(vim.lsp.get_clients()):any(function(c) return next(c.progress.pending) ~= nil end) and "󰔟 " or ""
+end
+
+vim.api.nvim_create_autocmd("LspProgress", { command = "redrawstatus" })
+vim.opt.rulerformat = " %{v:lua.lsp_busy()}%l:%c  "
+
+local c = require("catppuccin.palettes").get_palette()
+vim.api.nvim_set_hl(0, "StatusLine", { fg = c.text, bg = c.crust })
+vim.api.nvim_set_hl(0, "StatusLineNC", { fg = c.overlay1, bg = c.mantle })
 
 -- lsp
 vim.lsp.enable({ "lua_ls", "rust_analyzer", "gleam", "sorbet", "rubocop", "ts_ls", "zls" })
