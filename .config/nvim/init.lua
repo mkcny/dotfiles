@@ -61,8 +61,6 @@ vim.keymap.set('v', '>', '>gv', { remap = true })
 
 -- quickfix
 vim.keymap.set('n', '<space>', '<cmd>cclose<cr>')
-vim.keymap.set('n', ']q', '<cmd>cnext<CR>')
-vim.keymap.set('n', '[q', '<cmd>cprev<CR>')
 
 -- clear search highlighting
 vim.keymap.set('n', '<leader>c', '<cmd>nohlsearch<cr>')
@@ -86,7 +84,6 @@ local execute_fzf = function(cmd, callback)
 		height = math.max(1, vim.o.lines - 2 * row - 4),
 	})
 
-	-- Keep selections separate from the terminal, which wraps long lines.
 	local output = vim.fn.tempname()
 	vim.fn.jobstart(cmd .. ' > ' .. vim.fn.shellescape(output), {
 		term = true,
