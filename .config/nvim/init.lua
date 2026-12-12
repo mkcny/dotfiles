@@ -115,7 +115,7 @@ vim.keymap.set("n", "<c-p>", function()
 			elseif #lines == 1 then
 				vim.cmd('edit ' .. vim.fn.fnameescape(lines[1]))
 			else
-				vim.fn.setqflist({}, 'r', { title = 'Search', lines = lines, efm = "%f" })
+				vim.fn.setqflist({}, ' ', { title = 'Search', lines = lines, efm = "%f" })
 				vim.cmd("copen || cc 1")
 			end
 		end)
@@ -143,7 +143,7 @@ vim.keymap.set("n", "\\", function()
 			vim.cmd('edit ' .. vim.fn.fnameescape(filepath))
 			vim.api.nvim_win_set_cursor(0, { lnum, col - 1 })
 		else
-			vim.fn.setqflist({}, 'r', { title = 'Search', lines = lines, efm = "%f:%l:%c:%m" })
+			vim.fn.setqflist({}, ' ', { title = 'Search', lines = lines, efm = "%f:%l:%c:%m" })
 			vim.cmd("copen || cc 1")
 		end
 	end
