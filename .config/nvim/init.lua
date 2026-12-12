@@ -123,8 +123,8 @@ end)
 
 -- find in files
 vim.keymap.set("n", "\\", function()
-	local cmd = "echo '' | fzf --multi --expect=ctrl-v  " ..
-	    "--bind 'change:reload:rg --vimgrep --smart-case -- {q} || true' "
+	local cmd = "fzf --disabled --multi --expect=ctrl-v < /dev/null " ..
+	    "--bind 'change:reload:test -n {q} && sleep 0.1 && rg --vimgrep --smart-case -- {q} || true'"
 
 	local callback = function(action, lines)
 		local parse_line = function(line)
