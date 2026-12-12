@@ -43,7 +43,6 @@ vim.api.nvim_create_autocmd("DiagnosticChanged", {
 vim.keymap.set("n", "<leader>d", vim.diagnostic.setqflist)
 vim.keymap.set('n', 'gd', vim.lsp.buf.definition)
 vim.keymap.set('n', '<leader>t', function() vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled()) end)
-vim.keymap.set("n", "<leader>d", vim.diagnostic.setqflist)
 vim.keymap.set('n', '<leader>r', vim.lsp.buf.references)
 vim.keymap.set('n', '<leader>s', vim.lsp.buf.workspace_symbol)
 
@@ -77,27 +76,30 @@ vim.keymap.set('n', '[c', function() gitsigns.nav_hunk('prev') end)
 -- fzf helper for fuzzy file finding and grepping
 local execute_fzf = function(cmd, callback)
 	local buf_id = vim.api.nvim_create_buf(false, true)
+	local row = math.min(5, math.floor(vim.o.lines / 5))
+	local col = math.min(10, math.floor(vim.o.columns / 8))
 	vim.api.nvim_open_win(buf_id, true, {
 		relative = 'editor',
-		row = 5,
-		col = 10,
-		width = vim.o.columns - 20,
-		height = vim.o.lines - 14,
+		row = row,
+		col = col,
+		width = vim.o.columns - 2 * col,
+		height = math.max(1, vim.o.lines - 2 * row - 4),
 	})
 
-	vim.fn.termopen(cmd, {
+	-- Keep selections separate from the terminal, which wraps long lines.
+	local output = vim.fn.tempname()
+	vim.fn.jobstart(cmd .. ' > ' .. vim.fn.shellescape(output), {
+		term = true,
 		on_exit = function(_, exit_code)
-			local lines = vim.api.nvim_buf_get_lines(buf_id, 0, -1, false)
-			vim.api.nvim_buf_delete(buf_id, { force = true })
-
-			if exit_code ~= 0 then return end
+			local lines = exit_code == 0 and vim.fn.readfile(output) or {}
+			vim.fn.delete(output)
+			if vim.api.nvim_buf_is_valid(buf_id) then
+				vim.api.nvim_buf_delete(buf_id, { force = true })
+			end
 
 			local action = table.remove(lines, 1)
-			local lines = vim.tbl_filter(function(line) return line ~= "" end, lines)
-
-			if #lines == 0 then return end
-
-			callback(action, lines)
+			lines = vim.tbl_filter(function(line) return line ~= "" end, lines)
+			if #lines > 0 then callback(action, lines) end
 		end
 	})
 	vim.cmd('startinsert')
