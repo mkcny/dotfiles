@@ -57,8 +57,8 @@ vim.keymap.set('n', '<c-k>', '<cmd>wincmd k<cr><cmd>wincmd =<cr>')
 vim.keymap.set('n', '<c-l>', '<cmd>wincmd l<cr><cmd>wincmd =<cr>')
 
 -- maintain visual selection after indenting
-vim.keymap.set('v', '<', '<gv', { remap = true })
-vim.keymap.set('v', '>', '>gv', { remap = true })
+vim.keymap.set('x', '<', '<gv')
+vim.keymap.set('x', '>', '>gv')
 
 -- quickfix
 vim.keymap.set('n', '<space>', '<cmd>cclose<cr>')
