@@ -9,9 +9,10 @@ vim.opt.smartcase = true
 vim.opt.signcolumn = 'yes'
 vim.opt.swapfile = false
 vim.opt.complete:append("o")
-vim.opt.completeopt = { "fuzzy", "menuone", "noselect", "noinsert", "popup" }
+vim.opt.completeopt = { "fuzzy", "menuone", "noselect", "popup" }
 vim.opt.autocomplete = true
 vim.opt.pumborder = "rounded"
+vim.opt.switchbuf = { "useopen", "uselast" }
 
 vim.pack.add({
 	"https://github.com/catppuccin/nvim",
